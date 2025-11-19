@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brainrot Collection</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: #fff;
+            width: 100vw;
+            height: 100vh;
+            user-select: none;
+        }
+        
+        #mainMenu {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #1a1a2e, #16213e, #0f3460);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        #mainMenu h1 {
+            color: #ff0;
+            font-size: 48px;
+            margin-bottom: 30px;
+            text-shadow: 0 0 15px #ff0, 0 0 30px #ff0;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { text-shadow: 0 0 10px #ff0, 0 0 20px #ff0; }
+            to { text-shadow: 0 0 20px #ff0, 0 0 40px #ff0, 0 0 60px #ff0; }
+        }
+        
+        #mainMenu button {
+            background: linear-gradient(45deg, #333, #555);
+            color: #ff0;
+            border: 2px solid #ff0;
+            padding: 15px 30px;
+            margin: 10px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 20px;
+            border-radius: 10px;
+            transition: all 0.3s;
+            box-shadow: 0 0 10px rgba(255, 255, 0, 0.3);
+        }
+        
+        #mainMenu button:hover {
+            background: linear-gradient(45deg, #555, #777);
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 255, 0, 0.5);
+        }
+        
+        #gameContainer {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: none;
+        }
+        
+        #brainrotRoom {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #1e3c72, #2a5298);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .room-title {
+            color: #fff;
+            font-size: 36px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px #fff;
+        }
+        
+        #brainrotBase {
+            width: 85%;
+            height: 65%;
+            background: rgba(30, 64, 175, 0.9);
+            border: 4px solid #fff;
+            border-radius: 20px;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 20px;
+            padding: 20px;
+            position: relative;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.2);
+        }
+        
+        .base-slot {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px dashed #fff;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: all 0.3s;
+            backdrop-filter: blur(5px);
+        }
+        
+        .base-slot.occupied {
+            border: 2px solid #22c55e;
+            background: rgba(34, 197, 94, 0.15);
+            box-shadow: 0 0 15px rgba(34, 197, 94, 0.5);
+        }
+        
+        .brainrot {
+            width: 80px;
+            height: 80px;
+            background: #fbbf24;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: bold;
+            text-align: center;
+            color: #000;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            padding: 5px;
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+        }
+        
+        .brainrot:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.8);
+        }
+        
+        .brainrot.sigma {
+            background: linear-gradient(45deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff);
+            animation: sigmaGlow 2s infinite alternate;
+        }
+        
+        @keyframes sigmaGlow {
+            0% { box-shadow: 0 0 20px #ff0000; }
+            25% { box-shadow: 0 0 20px #ffff00; }
+            50% { box-shadow: 0 0 20px #00ff00; }
+            75% { box-shadow: 0 0 20px #00ffff; }
+            100% { box-shadow: 0 0 20px #ff00ff; }
+        }
+        
+        .collect-pad {
+            position: absolute;
+            bottom: 10px;
+            width: 60px;
+            height: 20px;
+            background: #22c55e;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            color: #000;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .collect-pad:hover {
+            background: #16a34a;
+            transform: scale(1.1);
+        }
+        
+        #luckBoostShop {
+            width: 85%;
+            height: 220px;
+            background: rgba(0, 0, 0, 0.85);
+            border: 2px solid #ff0;
+            border-radius: 15px;
+            margin-top: 20px;
+            padding: 20px;
+            overflow-y: auto;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 20px rgba(255, 255, 0, 0.3);
+        }
+        
+        .shop-title {
+            color: #ff0;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 22px;
+            text-shadow: 0 0 10px #ff0;
+        }
+        
+        #luckBoostItems {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 12px;
+        }
+        
+        .luck-boost-item {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid #ff0;
+            border-radius: 8px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            backdrop-filter: blur(5px);
+        }
+        
+        .luck-boost-item:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(255, 255, 0, 0.5);
+        }
+        
+        .luck-boost-item.special {
+            background: linear-gradient(45deg, rgba(255, 0, 0, 0.3), rgba(255, 255, 0, 0.3));
+            border: 2px solid #ff4444;
+        }
+        
+        .luck-boost-name {
+            color: #fff;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .luck-boost-price {
+            color: #22c55e;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .luck-boost-duration {
+            color: #fbbf24;
+            font-size: 11px;
+        }
+        
+        /* Rarity Colors */
+        .common { color: #6b7280; }
+        .rare { color: #3b82f6; }
+        .epic { color: #8b5cf6; }
+        .legendary { color: #f59e0b; }
+        .mythic { color: #ef4444; }
+        .brainrot-god { color: #10b981; }
+        .secret { color: #ec4899; }
+        .ultra { color: #8b5cf6; background: linear-gradient(45deg, #8b5cf6, #3b82f6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .super-ultra { color: #ffffff; background: linear-gradient(45deg, #ff0000, #ffff00, #00ff00); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .og { color: #ffffff; background: linear-gradient(45deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        #creditsDisplay {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 12px 24px;
+            border-radius: 12px;
+            border: 2px solid #ff0;
+            color: #ff0;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: move;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 15px rgba(255, 255, 0, 0.3);
+        }
+        
+        #navigation {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+        }
+        
+        #navigation button {
+            background: linear-gradient(45deg, #333, #555);
+            color: #ff0;
+            border: 2px solid #ff0;
+            padding: 12px 24px;
+            cursor: pointer;
+            font-family: inherit;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-size: 16px;
+            box-shadow: 0 0 10px rgba(255, 255, 0, 0.3);
+        }
+        
+        #navigation button:hover {
+            background: linear-gradient(45deg, #555, #777);
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 255, 0, 0.5);
+        }
+        
+        .spawn-animation {
+            animation: spawnPop 0.5s ease-out;
+        }
+        
+        @keyframes spawnPop {
+            0% { transform: scale(0); opacity: 0; }
+            70% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .income-animation {
+            animation: incomeFloat 1s ease-out;
+        }
+        
+        @keyframes incomeFloat {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-30px); opacity: 0; }
+        }
+        
+        .rarity-glow {
+            box-shadow: 0 0 20px currentColor;
+        }
+        
+        /* Movable UI Elements */
+        .movable {
+            cursor: move;
+            position: absolute;
+            z-index: 10;
+        }
+        
+        #autoRollContainer {
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid #ff0;
+            color: #ff0;
+            font-size: 14px;
+            font-weight: bold;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 15px rgba(255, 255, 0, 0.3);
+        }
+        
+        #autoRollButton {
+            background: linear-gradient(45deg, #333, #555);
+            color: #ff0;
+            border: 1px solid #ff0;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-family: inherit;
+            border-radius: 6px;
+            transition: all 0.3s;
+        }
+        
+        #autoRollButton:hover {
+            background: linear-gradient(45deg, #555, #777);
+            transform: scale(1.05);
+        }
+        
+        #autoSellContainer {
+            top: 150px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid #ff0;
+            color: #ff0;
+            font-size: 14px;
+            font-weight: bold;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 15px rgba(255, 255, 0, 0.3);
+        }
+        
+        #autoSellSelect {
+            background: #333;
+            color: #ff0;
+            border: 1px solid #ff0;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-family: inherit;
+            border-radius: 6px;
+            width: 100%;
+        }
+        
+        #autoDeleteContainer {
+            top: 280px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid #ff0;
+            color: #ff0;
+            font-size: 14px;
+            font-weight: bold;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 15px rgba(255, 255, 0, 0.3);
+        }
+        
+        #autoDeleteInput {
+            background: #333;
+            color: #ff0;
+            border: 1px solid #ff0;
+            padding: 6px 12px;
+            border-radius: 6px;
+            width: 100%;
+        }
+        
+        .active-boost {
+            background: linear-gradient(45deg, #22c55e, #16a34a) !important;
+            color: #000 !important;
+            box-shadow: 0 0 15px rgba(34, 197, 94, 0.7) !important;
+        }
+        
+        /* Stats Container */
+        .stats-container {
+            top: 420px;
+            left: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .stat-box {
+            background: rgba(0, 0, 0, 0.9);
+            padding: 12px 18px;
+            border-radius: 12px;
+            border: 2px solid #ff0;
+            color: #ff0;
+            font-size: 14px;
+            font-weight: bold;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 10px rgba(255, 255, 0, 0.3);
+        }
+        
+        .cooldown {
+            pointer-events: none;
+            opacity: 0.5;
+        }
+        
+        .rarity-indicator {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+        
+        .common-indicator { background-color: #6b7280; }
+        .rare-indicator { background-color: #3b82f6; }
+        .epic-indicator { background-color: #8b5cf6; }
+        .mythic-indicator { background-color: #ef4444; }
+        .brainrot-god-indicator { background-color: #10b981; }
+        .secret-indicator { background-color: #ec4899; }
+        .ultra-indicator { background: linear-gradient(45deg, #8b5cf6, #3b82f6); }
+        .super-ultra-indicator { background: linear-gradient(45deg, #ff0000, #ffff00, #00ff00); }
+        .og-indicator { background: linear-gradient(45deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff); }
+        
+        .sigma-badge {
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(45deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: bold;
+            color: #000;
+            animation: sigmaSpin 3s infinite linear;
+        }
+        
+        @keyframes sigmaSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Slot Purchase */
+        #slotPurchase {
+            top: 560px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid #ff0;
+            color: #ff0;
+            font-size: 14px;
+            font-weight: bold;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 15px rgba(255, 255, 0, 0.3);
+        }
+        
+        #buySlotButton {
+            background: linear-gradient(45deg, #333, #555);
+            color: #ff0;
+            border: 1px solid #ff0;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-family: inherit;
+            border-radius: 6px;
+            transition: all 0.3s;
+        }
+        
+        #buySlotButton:hover {
+            background: linear-gradient(45deg, #555, #777);
+            transform: scale(1.05);
+        }
+        
+        /* Admin Panel */
+        #adminPanel {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            border: 3px solid #ff0;
+            border-radius: 15px;
+            padding: 25px;
+            width: 450px;
+            z-index: 2000;
+            display: none;
+            flex-direction: column;
+            gap: 15px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 0 30px rgba(255, 255, 0, 0.5);
+        }
+        
+        #adminPanel h2 {
+            color: #ff0;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 24px;
+            text-shadow: 0 0 10px #ff0;
+        }
+        
+        #adminPanel input, #adminPanel button {
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ff0;
+            background: #333;
+            color: #ff0;
+            font-family: inherit;
+            font-size: 14px;
+        }
+        
+        #adminPanel button {
+            cursor: pointer;
+            transition: all 0.3s;
+            background: linear-gradient(45deg, #333, #555);
+        }
+        
+        #adminPanel button:hover {
+            background: linear-gradient(45deg, #555, #777);
+            transform: scale(1.05);
+        }
+        
+        #adminAccessButton {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.9);
+            color: #ff0;
+            border: 1px solid #ff0;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 10px rgba(255, 255, 0, 0.3);
+        }
+        
+        #closeAdminPanel {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: transparent;
+            border: none;
+            color: #ff0;
+            font-size: 24px;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        
+        #closeAdminPanel:hover {
+            background: rgba(255, 255, 0, 0.1);
+        }
+        
+        .chance-display {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            border: 3px solid #ff0;
+            border-radius: 15px;
+            padding: 20px;
+            z-index: 3000;
+            text-align: center;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 0 30px rgba(255, 255, 0, 0.5);
+            display: none;
+        }
+        
+        .chance-display h3 {
+            color: #ff0;
+            margin-bottom: 10px;
+            font-size: 20px;
+        }
+        
+        .chance-display p {
+            color: #fff;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+        
+        #closeChance {
+            background: linear-gradient(45deg, #333, #555);
+            color: #ff0;
+            border: 1px solid #ff0;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        #closeChance:hover {
+            background: linear-gradient(45deg, #555, #777);
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <!-- Main Menu -->
+    <div id="mainMenu">
+        <h1>BRAINROT COLLECTION</h1>
+        <button id="playBackrooms">PLAY BACKROOMS</button>
+        <button id="enterBrainrotRoom">BRAINROT ROOM</button>
+        <div id="totalCredits">Total Credits: 0</div>
+    </div>
+
+    <!-- Backrooms Game Container -->
+    <div id="gameContainer">
+        <div style="color: white; text-align: center; padding: 50px;">
+            <h1>BACKROOMS GAME</h1>
+            <p>This is where your backrooms game would run</p>
+            <button id="backToMainMenu">RETURN TO MAIN MENU</button>
+            <button id="goToBrainrotRoom">GO TO BRAINROT ROOM</button>
+        </div>
+    </div>
+
+    <!-- Brainrot Room -->
+    <div id="brainrotRoom">
+        <div class="room-title">BRAINROT COLLECTION ROOM</div>
+        
+        <div id="brainrotBase">
+            <!-- Slots will be generated by JavaScript -->
+        </div>
+        
+        <!-- Luck Boost Shop -->
+        <div id="luckBoostShop">
+            <div class="shop-title">LUCK BOOST SHOP</div>
+            <div id="luckBoostItems">
+                <!-- Luck boost items will be generated by JavaScript -->
+            </div>
+        </div>
+        
+        <!-- Movable UI Elements -->
+        <div id="creditsDisplay" class="movable">Credits: 0</div>
+        
+        <div id="autoRollContainer" class="movable">
+            <div>Auto Roll (1s)</div>
+            <button id="autoRollButton">AUTO ROLL: 100,000</button>
+        </div>
+        
+        <div id="autoSellContainer" class="movable">
+            <div>Auto Sell Brainrots Below:</div>
+            <select id="autoSellSelect">
+                <option value="none">None</option>
+                <option value="common">Common</option>
+                <option value="rare">Rare</option>
+                <option value="epic">Epic</option>
+                <option value="mythic">Mythic</option>
+                <option value="brainrot-god">Brainrot God</option>
+                <option value="secret">Secret</option>
+                <option value="ultra">Ultra</option>
+                <option value="super-ultra">Super Ultra</option>
+            </select>
+        </div>
+        
+        <div id="autoDeleteContainer" class="movable">
+            <div>Auto Delete Income Below:</div>
+            <input type="number" id="autoDeleteInput" placeholder="Income threshold" min="0">
+            <div style="font-size: 10px; margin-top: 5px;">Delete brainrots with income less than this value</div>
+        </div>
+        
+        <div id="slotPurchase" class="movable">
+            <div>Buy Additional Slots</div>
+            <div id="slotInfo">Slots: 10/40</div>
+            <button id="buySlotButton">BUY SLOT: 10,000</button>
+        </div>
+        
+        <div class="stats-container movable">
+            <div class="stat-box" id="luckBoostStatus">Luck Boost: None</div>
+            <div class="stat-box" id="autoRollStatus">Auto Roll: Inactive</div>
+            <div class="stat-box" id="totalIncome">Income/sec: 0</div>
+            <div class="stat-box" id="sigmaCount">Sigma Mutations: 0</div>
+        </div>
+        
+        <div id="navigation">
+            <button id="spawnBrainrot">SPAWN RANDOM BRAINROT</button>
+            <button id="backToMainFromRoom">MAIN MENU</button>
+        </div>
+        
+        <!-- Admin Access Button -->
+        <button id="adminAccessButton" class="movable">ADMIN</button>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="adminPanel">
+        <button id="closeAdminPanel">X</button>
+        <h2>ADMIN PANEL</h2>
+        <input type="password" id="adminPassword" placeholder="Enter Admin Password">
+        <button id="adminLogin">LOGIN</button>
+        <div id="adminControls" style="display: none;">
+            <input type="number" id="adminCredits" placeholder="Credits to add">
+            <button id="addCredits">ADD CREDITS</button>
+            <input type="number" id="adminLuck" placeholder="Luck multiplier">
+            <button id="addLuck">SET LUCK MULTIPLIER</button>
+            <select id="adminBrainrotSelect">
+                <!-- Brainrot options will be populated by JavaScript -->
+            </select>
+            <button id="spawnSelectedBrainrot">SPAWN SELECTED BRAINROT</button>
+            <button id="adminLogout">LOGOUT</button>
+        </div>
+    </div>
+
+    <!-- Chance Display -->
+    <div id="chanceDisplay" class="chance-display">
+        <h3>✨ AMAZING SPAWN! ✨</h3>
+        <p id="chanceText"></p>
+        <button id="closeChance">CLOSE</button>
+    </div>
+
+    <script>
+        // Brainrot Data with new rarity tiers
+        const brainrotData = [
+            // Common (1-100 income)
+            { name: "Noobini Pizzanini", rarity: "common", price: 25, income: 1 },
+            { name: "Lirili Larila", rarity: "common", price: 250, income: 3 },
+            { name: "Tim Cheese", rarity: "common", price: 500, income: 5 },
+            { name: "FluriFlura", rarity: "common", price: 750, income: 7 },
+            { name: "Talpa Di Fero", rarity: "common", price: 1000, income: 9 },
+            { name: "Svinina Bombardino", rarity: "common", price: 1200, income: 10 },
+            { name: "Pipi Kiwi", rarity: "common", price: 1500, income: 13 },
+            { name: "Racooni Jandelini", rarity: "common", price: 1300, income: 12 },
+            { name: "Pipi Corni", rarity: "common", price: 1700, income: 14 },
+
+            // Rare (100-1,000 income)
+            { name: "Trippi Troppi", rarity: "rare", price: 2000, income: 150 },
+            { name: "Gangster Footera", rarity: "rare", price: 4000, income: 300 },
+            { name: "Bandito Bobritto", rarity: "rare", price: 4500, income: 350 },
+            { name: "Boneca Ambalabu", rarity: "rare", price: 5000, income: 400 },
+            { name: "Cacto Hipopotamo", rarity: "rare", price: 6500, income: 500 },
+            { name: "Ta Ta Ta Ta Sahur", rarity: "rare", price: 7500, income: 550 },
+            { name: "Tric Trac Baraboom", rarity: "rare", price: 9000, income: 650 },
+            { name: "Pipi Avocado", rarity: "rare", price: 9500, income: 700 },
+
+            // Epic (1,000-10,000 income)
+            { name: "Cappuccino Assassino", rarity: "epic", price: 10000, income: 1500 },
+            { name: "Brr Brr Patapim", rarity: "epic", price: 15000, income: 2500 },
+            { name: "Trulimero Trulicina", rarity: "epic", price: 20000, income: 3500 },
+            { name: "Bambini Crostini", rarity: "epic", price: 22500, income: 4000 },
+            { name: "Bananita Dolphinita", rarity: "epic", price: 25000, income: 5000 },
+            { name: "Perochello Lemonchello", rarity: "epic", price: 27500, income: 6000 },
+            { name: "Brri Brri Bicus Dicus Bombicus", rarity: "epic", price: 30000, income: 7000 },
+            { name: "Avocadini Guffo", rarity: "epic", price: 35000, income: 8000 },
+            { name: "Salamino Penguino", rarity: "epic", price: 40000, income: 9000 },
+
+            // Mythic (10,000-100,000 income)
+            { name: "Frigo Camelo", rarity: "mythic", price: 300000, income: 15000 },
+            { name: "Orangutini Ananassini", rarity: "mythic", price: 400000, income: 25000 },
+            { name: "Rhino Toasterino", rarity: "mythic", price: 450000, income: 35000 },
+            { name: "Bombardiro Crocodilo", rarity: "mythic", price: 500000, income: 45000 },
+            { name: "Bombombini Gusini", rarity: "mythic", price: 1000000, income: 75000 },
+            { name: "Cavallo Virtuso", rarity: "mythic", price: 2500000, income: 85000 },
+            { name: "Gorillo Watermelondrillo", rarity: "mythic", price: 3000000, income: 95000 },
+
+            // Brainrot God (100,000-2,000,000 income)
+            { name: "Coco Elefanto", rarity: "brainrot-god", price: 5000000, income: 150000 },
+            { name: "Girafa Celestre", rarity: "brainrot-god", price: 7500000, income: 250000 },
+            { name: "Gattatino Nyanino", rarity: "brainrot-god", price: 7500000, income: 350000 },
+            { name: "Chihuanini Taconini", rarity: "brainrot-god", price: 8500000, income: 450000 },
+            { name: "Matteo", rarity: "brainrot-god", price: 10000000, income: 500000 },
+            { name: "Tralalero Tralala", rarity: "brainrot-god", price: 10000000, income: 600000 },
+            { name: "Espresso Signora", rarity: "brainrot-god", price: 25000000, income: 750000 },
+            { name: "Odin Din Din Dun", rarity: "brainrot-god", price: 15000000, income: 850000 },
+            { name: "Statutino Libertino", rarity: "brainrot-god", price: 20000000, income: 950000 },
+            { name: "Trenostruzzo Turbo 3000", rarity: "brainrot-god", price: 25000000, income: 1200000 },
+            { name: "Ballerino Lololo", rarity: "brainrot-god", price: 35000000, income: 1500000 },
+            { name: "Los Orcalitos", rarity: "brainrot-god", price: 45000000, income: 1800000 },
+
+            // Secret (2,000,000-10,000,000 income)
+            { name: "Las Sis", rarity: "secret", price: 25000000, income: 2500000 },
+            { name: "La Vacca Staturno Saturnita", rarity: "secret", price: 50000000, income: 3500000 },
+            { name: "Chimpanzini Spiderini", rarity: "secret", price: 100000000, income: 4500000 },
+            { name: "Extinct Tralalero", rarity: "secret", price: 125000000, income: 5500000 },
+            { name: "Extinct Matteo", rarity: "secret", price: 140000000, income: 6500000 },
+            { name: "Los Tralaleritos", rarity: "secret", price: 150000000, income: 7500000 },
+            { name: "La Karkerkar Combinasion", rarity: "secret", price: 175000000, income: 8500000 },
+            { name: "Karker Sahur", rarity: "secret", price: 185000000, income: 9500000 },
+
+            // Ultra (10,000,000-50,000,000 income)
+            { name: "La Grande Combinasion", rarity: "ultra", price: 1000000000, income: 15000000 },
+            { name: "Tacorita Bicicleta", rarity: "ultra", price: 2200000000, income: 25000000 },
+            { name: "Nuclearo Dinossauro", rarity: "ultra", price: 2500000000, income: 35000000 },
+            { name: "Los 67", rarity: "ultra", price: 2700000000, income: 45000000 },
+
+            // Super Ultra (50,000,000-240,000,000 income)
+            { name: "Money Money Puggy", rarity: "super-ultra", price: 2600000000, income: 75000000 },
+            { name: "Chillin Chili", rarity: "super-ultra", price: 3000000000, income: 125000000 },
+            { name: "La Extinct Grande", rarity: "super-ultra", price: 3200000000, income: 175000000 },
+            { name: "Los Tacoritas", rarity: "super-ultra", price: 4000000000, income: 225000000 },
+
+            // OG (240,000,000+ income)
+            { name: "Strawberry Elephant", rarity: "og", price: 500000000000, income: 250000000 },
+            { name: "Dragon Cannelloni", rarity: "og", price: 100000000000, income: 300000000 },
+            { name: "Los Combinasionas", rarity: "og", price: 2000000000, income: 350000000 },
+            { name: "La Supreme Combinasion", rarity: "og", price: 7000000000, income: 400000000 },
+            { name: "Burguro and Fryuro", rarity: "og", price: 75000000000, income: 500000000 }
+        ];
+
+        // Rarity spawn chances (exact values as requested)
+        const rarityChances = {
+            'common': 0.45,      // 45%
+            'rare': 0.25,        // 25%
+            'epic': 0.15,        // 15%
+            'mythic': 0.08,      // 8%
+            'brainrot-god': 0.04, // 4%
+            'secret': 0.015,     // 1.5%
+            'ultra': 0.0005,     // 1 in 2,000 (0.05%)
+            'super-ultra': 0.0001, // 1 in 10,000 (0.01%)
+            'og': 0.0000008      // 1 in 1,250,000 (0.00008%)
+        };
+
+        // Luck boost data with 1000x boost
+        const luckBoostData = [
+            { multiplier: 1.5, price: 10000, duration: 60 },
+            { multiplier: 2, price: 50000, duration: 120 },
+            { multiplier: 3, price: 200000, duration: 180 },
+            { multiplier: 5, price: 1000000, duration: 300 },
+            { multiplier: 10, price: 5000000, duration: 600 },
+            { multiplier: 25, price: 25000000, duration: 1200 },
+            { multiplier: 50, price: 100000000, duration: 1800 },
+            { multiplier: 100, price: 500000000, duration: 3600 },
+            { multiplier: 1000, price: 10000000000, duration: 7200, special: true }
+        ];
+
+        // Slot prices (max 40 slots)
+        const slotPrices = [10000, 50000, 250000, 1000000, 5000000, 25000000, 100000000, 500000000, 1000000000, 5000000000, 10000000000, 25000000000, 50000000000, 100000000000, 250000000000, 500000000000, 1000000000000, 2500000000000, 5000000000000, 10000000000000, 25000000000000, 50000000000000, 100000000000000, 250000000000000, 500000000000000, 1000000000000000, 2500000000000000, 5000000000000000, 10000000000000000, 25000000000000000];
+
+        // Game State
+        const gameState = {
+            credits: parseInt(localStorage.getItem('brainrotCredits')) || 1000,
+            ownedBrainrots: JSON.parse(localStorage.getItem('ownedBrainrots')) || [],
+            totalSlots: parseInt(localStorage.getItem('totalSlots')) || 10,
+            lastUpdate: parseInt(localStorage.getItem('lastBrainrotUpdate')) || Date.now(),
+            luckBoostActive: false,
+            luckBoostMultiplier: 1,
+            luckBoostEndTime: 0,
+            autoRollActive: false,
+            autoRollInterval: null,
+            autoSellBelow: localStorage.getItem('autoSellBelow') || 'none',
+            autoDeleteThreshold: parseInt(localStorage.getItem('autoDeleteThreshold')) || 0,
+            adminUnlocked: false,
+            lastSpawnTime: 0,
+            spawnCooldown: 1000,
+            uiPositions: JSON.parse(localStorage.getItem('uiPositions')) || {}
+        };
+
+        // Admin Password
+        const adminPassword = "Br41nR0tG4m3_2024_Ult1m4t3_4dm1n_P@$$w0rd_S3cur1ty_K3y_!@#$%^&*()";
+
+        // DOM Elements
+        const mainMenu = document.getElementById('mainMenu');
+        const gameContainer = document.getElementById('gameContainer');
+        const brainrotRoom = document.getElementById('brainrotRoom');
+        const brainrotBase = document.getElementById('brainrotBase');
+        const luckBoostItems = document.getElementById('luckBoostItems');
+        const creditsDisplay = document.getElementById('creditsDisplay');
+        const totalCreditsDisplay = document.getElementById('totalCredits');
+        const autoRollButton = document.getElementById('autoRollButton');
+        const autoSellSelect = document.getElementById('autoSellSelect');
+        const autoDeleteInput = document.getElementById('autoDeleteInput');
+        const slotInfo = document.getElementById('slotInfo');
+        const buySlotButton = document.getElementById('buySlotButton');
+        const adminPanel = document.getElementById('adminPanel');
+        const adminPasswordInput = document.getElementById('adminPassword');
+        const adminLoginButton = document.getElementById('adminLogin');
+        const adminControls = document.getElementById('adminControls');
+        const adminCreditsInput = document.getElementById('adminCredits');
+        const addCreditsButton = document.getElementById('addCredits');
+        const adminLuckInput = document.getElementById('adminLuck');
+        const addLuckButton = document.getElementById('addLuck');
+        const adminBrainrotSelect = document.getElementById('adminBrainrotSelect');
+        const spawnSelectedBrainrotButton = document.getElementById('spawnSelectedBrainrot');
+        const adminLogoutButton = document.getElementById('adminLogout');
+        const adminAccessButton = document.getElementById('adminAccessButton');
+        const closeAdminPanel = document.getElementById('closeAdminPanel');
+        const luckBoostStatus = document.getElementById('luckBoostStatus');
+        const autoRollStatus = document.getElementById('autoRollStatus');
+        const totalIncome = document.getElementById('totalIncome');
+        const sigmaCount = document.getElementById('sigmaCount');
+        const spawnBrainrotButton = document.getElementById('spawnBrainrot');
+        const chanceDisplay = document.getElementById('chanceDisplay');
+        const chanceText = document.getElementById('chanceText');
+        const closeChance = document.getElementById('closeChance');
+
+        // Initialize the game
+        function init() {
+            updateCreditsDisplay();
+            setupBaseSlots();
+            setupLuckBoostShop();
+            loadOwnedBrainrots();
+            calculateOfflineEarnings();
+            setupAutoFeatures();
+            setupAdminPanel();
+            setupMovableUI();
+            setupSlotSystem();
+            updateStats();
+            
+            // Event Listeners
+            document.getElementById('playBackrooms').addEventListener('click', playBackrooms);
+            document.getElementById('enterBrainrotRoom').addEventListener('click', enterBrainrotRoom);
+            document.getElementById('backToMainMenu').addEventListener('click', backToMainMenu);
+            document.getElementById('goToBrainrotRoom').addEventListener('click', goToBrainrotRoom);
+            document.getElementById('backToMainFromRoom').addEventListener('click', backToMainMenu);
+            spawnBrainrotButton.addEventListener('click', spawnRandomBrainrot);
+            closeChance.addEventListener('click', () => chanceDisplay.style.display = 'none');
+            
+            // Start boost timer updates
+            setInterval(updateBoostTimers, 1000);
+            setInterval(updateStats, 1000);
+            setInterval(checkAutoDelete, 5000);
+        }
+
+        // Setup base slots
+        function setupBaseSlots() {
+            brainrotBase.innerHTML = '';
+            for (let i = 0; i < gameState.totalSlots; i++) {
+                const slot = document.createElement('div');
+                slot.className = 'base-slot';
+                slot.dataset.slot = i;
+                slot.innerHTML = `Slot ${i + 1}`;
+                brainrotBase.appendChild(slot);
+            }
+            
+            // Update grid layout based on slot count
+            if (gameState.totalSlots <= 10) {
+                brainrotBase.style.gridTemplateColumns = 'repeat(5, 1fr)';
+                brainrotBase.style.gridTemplateRows = 'repeat(2, 1fr)';
+            } else if (gameState.totalSlots <= 20) {
+                brainrotBase.style.gridTemplateColumns = 'repeat(5, 1fr)';
+                brainrotBase.style.gridTemplateRows = 'repeat(4, 1fr)';
+            } else if (gameState.totalSlots <= 30) {
+                brainrotBase.style.gridTemplateColumns = 'repeat(6, 1fr)';
+                brainrotBase.style.gridTemplateRows = 'repeat(5, 1fr)';
+            } else {
+                brainrotBase.style.gridTemplateColumns = 'repeat(8, 1fr)';
+                brainrotBase.style.gridTemplateRows = 'repeat(5, 1fr)';
+            }
+        }
+
+        // Setup luck boost shop
+        function setupLuckBoostShop() {
+            luckBoostItems.innerHTML = '';
+            
+            luckBoostData.forEach(boost => {
+                const item = document.createElement('div');
+                item.className = `luck-boost-item ${boost.special ? 'special' : ''}`;
+                item.innerHTML = `
+                    <div class="luck-boost-name">${boost.multiplier}x Luck Boost</div>
+                    <div class="luck-boost-price">Cost: ${formatNumber(boost.price)}</div>
+                    <div class="luck-boost-duration">Duration: ${boost.duration} seconds</div>
+                `;
+                item.addEventListener('click', () => activateLuckBoost(boost));
+                luckBoostItems.appendChild(item);
+            });
+        }
+
+        // Setup slot system
+        function setupSlotSystem() {
+            updateSlotInfo();
+            buySlotButton.addEventListener('click', buySlot);
+        }
+
+        function updateSlotInfo() {
+            const currentSlot = gameState.totalSlots - 10;
+            const price = currentSlot < slotPrices.length ? slotPrices[currentSlot] : 'MAX';
+            slotInfo.textContent = `Slots: ${gameState.totalSlots}/40`;
+            buySlotButton.textContent = `BUY SLOT: ${formatNumber(price)}`;
+            buySlotButton.disabled = gameState.totalSlots >= 40 || currentSlot >= slotPrices.length;
+        }
+
+        function buySlot() {
+            const currentSlot = gameState.totalSlots - 10;
+            if (currentSlot >= slotPrices.length || gameState.totalSlots >= 40) return;
+            
+            const price = slotPrices[currentSlot];
+            if (gameState.credits < price) {
+                alert(`Not enough credits! Need ${formatNumber(price)} credits.`);
+                return;
+            }
+            
+            gameState.credits -= price;
+            gameState.totalSlots++;
+            
+            // Add null entries for new slots
+            while (gameState.ownedBrainrots.length < gameState.totalSlots) {
+                gameState.ownedBrainrots.push(null);
+            }
+            
+            updateCreditsDisplay();
+            saveGame();
+            setupBaseSlots();
+            loadOwnedBrainrots();
+            updateSlotInfo();
+            
+            alert(`Purchased slot ${gameState.totalSlots}!`);
+        }
+
+        // Setup movable UI
+        function setupMovableUI() {
+            const movableElements = document.querySelectorAll('.movable');
+            
+            // Load saved positions
+            movableElements.forEach(element => {
+                const id = element.id;
+                if (gameState.uiPositions[id]) {
+                    element.style.left = gameState.uiPositions[id].x + 'px';
+                    element.style.top = gameState.uiPositions[id].y + 'px';
+                }
+                
+                // Make element movable
+                element.addEventListener('mousedown', startDrag);
+            });
+            
+            function startDrag(e) {
+                if (e.target.tagName === 'BUTTON' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') {
+                    return;
+                }
+                
+                const element = this;
+                let offsetX = e.clientX - parseInt(window.getComputedStyle(element).left);
+                let offsetY = e.clientY - parseInt(window.getComputedStyle(element).top);
+                
+                function drag(e) {
+                    element.style.left = (e.clientX - offsetX) + 'px';
+                    element.style.top = (e.clientY - offsetY) + 'px';
+                }
+                
+                function stopDrag() {
+                    document.removeEventListener('mousemove', drag);
+                    document.removeEventListener('mouseup', stopDrag);
+                    
+                    const id = element.id;
+                    gameState.uiPositions[id] = {
+                        x: parseInt(element.style.left),
+                        y: parseInt(element.style.top)
+                    };
+                    localStorage.setItem('uiPositions', JSON.stringify(gameState.uiPositions));
+                }
+                
+                document.addEventListener('mousemove', drag);
+                document.addEventListener('mouseup', stopDrag);
+            }
+        }
+
+        // Setup auto features
+        function setupAutoFeatures() {
+            autoRollButton.addEventListener('click', toggleAutoRoll);
+            autoSellSelect.value = gameState.autoSellBelow;
+            autoSellSelect.addEventListener('change', (e) => {
+                gameState.autoSellBelow = e.target.value;
+                localStorage.setItem('autoSellBelow', gameState.autoSellBelow);
+            });
+            
+            autoDeleteInput.value = gameState.autoDeleteThreshold;
+            autoDeleteInput.addEventListener('change', (e) => {
+                gameState.autoDeleteThreshold = parseInt(e.target.value) || 0;
+                localStorage.setItem('autoDeleteThreshold', gameState.autoDeleteThreshold);
+            });
+        }
+
+        // Setup admin panel
+        function setupAdminPanel() {
+            adminAccessButton.addEventListener('click', () => {
+                adminPanel.style.display = 'flex';
+            });
+            
+            closeAdminPanel.addEventListener('click', () => {
+                adminPanel.style.display = 'none';
+            });
+            
+            adminLoginButton.addEventListener('click', adminLogin);
+            addCreditsButton.addEventListener('click', addAdminCredits);
+            addLuckButton.addEventListener('click', setAdminLuck);
+            spawnSelectedBrainrotButton.addEventListener('click', spawnAdminBrainrot);
+            adminLogoutButton.addEventListener('click', adminLogout);
+            
+            // Populate brainrot select
+            adminBrainrotSelect.innerHTML = '';
+            brainrotData.forEach(brainrot => {
+                const option = document.createElement('option');
+                option.value = brainrot.name;
+                option.textContent = `${brainrot.name} (${brainrot.rarity})`;
+                adminBrainrotSelect.appendChild(option);
+            });
+        }
+
+        // Update stats display
+        function updateStats() {
+            // Update luck boost status
+            if (gameState.luckBoostActive) {
+                const timeLeft = Math.ceil((gameState.luckBoostEndTime - Date.now()) / 1000);
+                if (timeLeft > 0) {
+                    luckBoostStatus.textContent = `Luck Boost: ${gameState.luckBoostMultiplier}x (${timeLeft}s)`;
+                } else {
+                    luckBoostStatus.textContent = "Luck Boost: None";
+                }
+            } else {
+                luckBoostStatus.textContent = "Luck Boost: None";
+            }
+            
+            // Update auto roll status
+            if (gameState.autoRollActive) {
+                autoRollStatus.textContent = `Auto Roll: Active (1s)`;
+            } else {
+                autoRollStatus.textContent = "Auto Roll: Inactive";
+            }
+            
+            // Update total income and sigma count
+            let incomePerSecond = 0;
+            let sigmaMutations = 0;
+            
+            gameState.ownedBrainrots.forEach(brainrot => {
+                if (brainrot) {
+                    const effectiveIncome = brainrot.sigma ? brainrot.income * 4 : brainrot.income;
+                    incomePerSecond += effectiveIncome;
+                    if (brainrot.sigma) sigmaMutations++;
+                }
+            });
+            
+            totalIncome.textContent = `Income/sec: ${formatNumber(incomePerSecond)}`;
+            sigmaCount.textContent = `Sigma Mutations: ${sigmaMutations}`;
+            
+            // Update spawn button cooldown
+            const timeSinceLastSpawn = Date.now() - gameState.lastSpawnTime;
+            if (timeSinceLastSpawn < gameState.spawnCooldown) {
+                spawnBrainrotButton.classList.add('cooldown');
+                spawnBrainrotButton.textContent = `SPAWN (${((gameState.spawnCooldown - timeSinceLastSpawn)/1000).toFixed(1)}s)`;
+            } else {
+                spawnBrainrotButton.classList.remove('cooldown');
+                spawnBrainrotButton.textContent = 'SPAWN RANDOM BRAINROT';
+            }
+        }
+
+        // Check for auto delete
+        function checkAutoDelete() {
+            if (gameState.autoDeleteThreshold <= 0) return;
+            
+            for (let i = 0; i < gameState.totalSlots; i++) {
+                const brainrot = gameState.ownedBrainrots[i];
+                if (brainrot) {
+                    const effectiveIncome = brainrot.sigma ? brainrot.income * 4 : brainrot.income;
+                    if (effectiveIncome < gameState.autoDeleteThreshold) {
+                        autoDeleteBrainrot(i);
+                    }
+                }
+            }
+        }
+
+        // Auto delete brainrot
+        function autoDeleteBrainrot(slotIndex) {
+            const brainrot = gameState.ownedBrainrots[slotIndex];
+            if (!brainrot) return;
+            
+            collectIncome(slotIndex);
+            
+            gameState.ownedBrainrots[slotIndex] = null;
+            saveGame();
+            
+            const slot = brainrotBase.children[slotIndex];
+            slot.className = 'base-slot';
+            slot.innerHTML = `Slot ${slotIndex + 1}`;
+            
+            if (!gameState.autoRollActive) {
+                console.log(`Auto-deleted ${brainrot.name} (income: ${brainrot.income})`);
+            }
+        }
+
+        // Admin login
+        function adminLogin() {
+            if (adminPasswordInput.value === adminPassword) {
+                gameState.adminUnlocked = true;
+                adminControls.style.display = 'block';
+                adminPasswordInput.style.display = 'none';
+                adminLoginButton.style.display = 'none';
+                alert('Admin access granted!');
+            } else {
+                alert('Incorrect password!');
+            }
+        }
+
+        // Admin logout
+        function adminLogout() {
+            gameState.adminUnlocked = false;
+            adminControls.style.display = 'none';
+            adminPasswordInput.style.display = 'block';
+            adminLoginButton.style.display = 'block';
+            adminPasswordInput.value = '';
+            adminPanel.style.display = 'none';
+        }
+
+        // Add admin credits
+        function addAdminCredits() {
+            if (!gameState.adminUnlocked) return;
+            
+            const credits = parseInt(adminCreditsInput.value);
+            if (credits > 0) {
+                gameState.credits += credits;
+                updateCreditsDisplay();
+                saveGame();
+                alert(`Added ${formatNumber(credits)} credits!`);
+                adminCreditsInput.value = '';
+            }
+        }
+
+        // Set admin luck
+        function setAdminLuck() {
+            if (!gameState.adminUnlocked) return;
+            
+            const multiplier = parseFloat(adminLuckInput.value);
+            if (multiplier > 0) {
+                gameState.luckBoostActive = true;
+                gameState.luckBoostMultiplier = multiplier;
+                gameState.luckBoostEndTime = Date.now() + 3600000;
+                alert(`Set luck multiplier to ${multiplier}x for 1 hour!`);
+                adminLuckInput.value = '';
+            }
+        }
+
+        // Spawn admin brainrot
+        function spawnAdminBrainrot() {
+            if (!gameState.adminUnlocked) return;
+            
+            const selectedBrainrotName = adminBrainrotSelect.value;
+            const brainrot = brainrotData.find(b => b.name === selectedBrainrotName);
+            
+            if (brainrot) {
+                const emptySlot = findEmptySlot();
+                if (emptySlot === -1) {
+                    alert('No empty slots available!');
+                    return;
+                }
+                
+                const ownedBrainrot = {
+                    ...brainrot,
+                    lastCollectTime: Date.now(),
+                    totalEarned: 0,
+                    sigma: false
+                };
+                
+                gameState.ownedBrainrots[emptySlot] = ownedBrainrot;
+                saveGame();
+                
+                placeBrainrotInSlot(ownedBrainrot, emptySlot);
+                
+                const brainrotElement = brainrotBase.children[emptySlot].querySelector('.brainrot');
+                brainrotElement.classList.add('spawn-animation');
+                
+                alert(`Spawned: ${brainrot.name} (${brainrot.rarity.toUpperCase()})!`);
+            }
+        }
+
+        // Activate luck boost
+        function activateLuckBoost(boost) {
+            if (gameState.luckBoostActive) {
+                alert('A luck boost is already active!');
+                return;
+            }
+            
+            if (gameState.credits < boost.price) {
+                alert(`Not enough credits! Need ${formatNumber(boost.price)} credits.`);
+                return;
+            }
+            
+            gameState.credits -= boost.price;
+            gameState.luckBoostActive = true;
+            gameState.luckBoostMultiplier = boost.multiplier;
+            gameState.luckBoostEndTime = Date.now() + (boost.duration * 1000);
+            
+            updateCreditsDisplay();
+            saveGame();
+            
+            alert(`${boost.multiplier}x Luck Boost activated for ${boost.duration} seconds!`);
+        }
+
+        // Toggle auto roll
+        function toggleAutoRoll() {
+            if (gameState.autoRollActive) {
+                gameState.autoRollActive = false;
+                clearInterval(gameState.autoRollInterval);
+                autoRollButton.textContent = 'AUTO ROLL: 100,000';
+                autoRollButton.classList.remove('active-boost');
+            } else {
+                if (gameState.credits < 100000) {
+                    alert('Not enough credits! Need 100,000 credits for auto roll.');
+                    return;
+                }
+                
+                gameState.credits -= 100000;
+                gameState.autoRollActive = true;
+                
+                updateCreditsDisplay();
+                saveGame();
+                
+                autoRollButton.textContent = 'AUTO ROLL: ACTIVE';
+                autoRollButton.classList.add('active-boost');
+                
+                startAutoRoll();
+                
+                alert('Auto Roll activated! Will spawn a brainrot every second.');
+            }
+        }
+
+        // Start auto roll
+        function startAutoRoll() {
+            gameState.autoRollInterval = setInterval(() => {
+                if (gameState.autoRollActive) {
+                    spawnRandomBrainrot();
+                } else {
+                    clearInterval(gameState.autoRollInterval);
+                }
+            }, 1000); // 1 second interval
+        }
+
+        // Update boost timers
+        function updateBoostTimers() {
+            const now = Date.now();
+            
+            if (gameState.luckBoostActive && now >= gameState.luckBoostEndTime) {
+                gameState.luckBoostActive = false;
+                gameState.luckBoostMultiplier = 1;
+                alert('Luck boost has expired!');
+            }
+        }
+
+        // Load owned brainrots
+        function loadOwnedBrainrots() {
+            gameState.ownedBrainrots.forEach((brainrot, index) => {
+                if (index < gameState.totalSlots && brainrot) {
+                    placeBrainrotInSlot(brainrot, index);
+                }
+            });
+        }
+
+        // Place brainrot in slot
+        function placeBrainrotInSlot(brainrot, slotIndex) {
+            const slot = brainrotBase.children[slotIndex];
+            slot.className = 'base-slot occupied';
+            
+            const brainrotElement = document.createElement('div');
+            brainrotElement.className = `brainrot ${brainrot.rarity} rarity-glow ${brainrot.sigma ? 'sigma' : ''}`;
+            
+            let brainrotHTML = `
+                ${brainrot.name}
+                <div class="collect-pad" onclick="collectIncome(${slotIndex})">COLLECT</div>
+                <div class="rarity-indicator ${brainrot.rarity}-indicator"></div>
+            `;
+            
+            if (brainrot.sigma) {
+                brainrotHTML += `<div class="sigma-badge">Σ</div>`;
+            }
+            
+            brainrotElement.innerHTML = brainrotHTML;
+            brainrotElement.addEventListener('click', () => sellBrainrot(slotIndex));
+            
+            slot.innerHTML = '';
+            slot.appendChild(brainrotElement);
+        }
+
+        // Sell brainrot
+        function sellBrainrot(slotIndex) {
+            const brainrot = gameState.ownedBrainrots[slotIndex];
+            if (!brainrot) return;
+            
+            if (confirm(`Sell ${brainrot.name} for ${formatNumber(Math.floor(brainrot.price / 2))} credits?`)) {
+                collectIncome(slotIndex);
+                
+                gameState.credits += Math.floor(brainrot.price / 2);
+                gameState.ownedBrainrots[slotIndex] = null;
+                
+                updateCreditsDisplay();
+                saveGame();
+                
+                const slot = brainrotBase.children[slotIndex];
+                slot.className = 'base-slot';
+                slot.innerHTML = `Slot ${slotIndex + 1}`;
+            }
+        }
+
+        // Collect income from brainrot
+        function collectIncome(slotIndex) {
+            const brainrot = gameState.ownedBrainrots[slotIndex];
+            if (!brainrot) return;
+            
+            const now = Date.now();
+            const timePassed = (now - brainrot.lastCollectTime) / 1000;
+            const effectiveIncome = brainrot.sigma ? brainrot.income * 4 : brainrot.income;
+            const income = Math.floor(timePassed * effectiveIncome);
+            
+            if (income > 0) {
+                gameState.credits += income;
+                brainrot.totalEarned += income;
+                brainrot.lastCollectTime = now;
+                
+                updateCreditsDisplay();
+                saveGame();
+                
+                const incomeElement = document.createElement('div');
+                incomeElement.className = 'income-animation';
+                incomeElement.style.cssText = `
+                    position: absolute;
+                    color: #22c55e;
+                    font-weight: bold;
+                    pointer-events: none;
+                    z-index: 100;
+                `;
+                incomeElement.textContent = `+${formatNumber(income)}`;
+                
+                const slot = brainrotBase.children[slotIndex];
+                slot.appendChild(incomeElement);
+                
+                setTimeout(() => {
+                    incomeElement.remove();
+                }, 1000);
+            }
+        }
+
+        // Spawn random brainrot
+        function spawnRandomBrainrot() {
+            const now = Date.now();
+            if (now - gameState.lastSpawnTime < gameState.spawnCooldown && !gameState.autoRollActive) {
+                return;
+            }
+            
+            gameState.lastSpawnTime = now;
+            
+            const emptySlot = findEmptySlot();
+            if (emptySlot === -1) {
+                if (gameState.autoSellBelow !== 'none') {
+                    const slotToSell = findLowRaritySlot();
+                    if (slotToSell !== -1) {
+                        autoSellBrainrot(slotToSell);
+                    } else {
+                        if (!gameState.autoRollActive) {
+                            alert('No empty slots available!');
+                        }
+                        return;
+                    }
+                } else {
+                    if (!gameState.autoRollActive) {
+                        alert('No empty slots available!');
+                    }
+                    return;
+                }
+            }
+            
+            // Calculate spawn chance with luck boost
+            let adjustedChances = {...rarityChances};
+            if (gameState.luckBoostActive) {
+                for (const rarity in adjustedChances) {
+                    if (rarity !== 'common') {
+                        adjustedChances[rarity] *= gameState.luckBoostMultiplier;
+                    }
+                }
+            }
+            
+            // Select rarity
+            let random = Math.random();
+            let selectedRarity = null;
+            let cumulative = 0;
+            
+            for (const rarity in adjustedChances) {
+                cumulative += adjustedChances[rarity];
+                if (random <= cumulative) {
+                    selectedRarity = rarity;
+                    break;
+                }
+            }
+            
+            // Fallback to common if no rarity selected
+            if (!selectedRarity) selectedRarity = 'common';
+            
+            // Get brainrots of selected rarity
+            const availableBrainrots = brainrotData.filter(b => b.rarity === selectedRarity);
+            if (availableBrainrots.length === 0) {
+                if (!gameState.autoRollActive) {
+                    alert('No brainrots available for selected rarity!');
+                }
+                return;
+            }
+            
+            // Select random brainrot from available ones
+            const selectedBrainrot = availableBrainrots[Math.floor(Math.random() * availableBrainrots.length)];
+            
+            // Calculate exact chance for display
+            const exactChance = calculateExactChance(selectedBrainrot);
+            
+            // 15% chance for sigma mutation
+            const isSigma = Math.random() < 0.15;
+            
+            const finalEmptySlot = findEmptySlot();
+            if (finalEmptySlot === -1) return;
+            
+            const ownedBrainrot = {
+                ...selectedBrainrot,
+                lastCollectTime: Date.now(),
+                totalEarned: 0,
+                sigma: isSigma
+            };
+            
+            gameState.ownedBrainrots[finalEmptySlot] = ownedBrainrot;
+            saveGame();
+            
+            placeBrainrotInSlot(ownedBrainrot, finalEmptySlot);
+            
+            const brainrotElement = brainrotBase.children[finalEmptySlot].querySelector('.brainrot');
+            brainrotElement.classList.add('spawn-animation');
+            
+            // Show chance display for rare spawns
+            if (selectedRarity !== 'common' && selectedRarity !== 'rare') {
+                showChanceDisplay(selectedBrainrot, exactChance, isSigma);
+            } else if (!gameState.autoRollActive) {
+                let message = `You spawned: ${selectedBrainrot.name} (${selectedBrainrot.rarity.toUpperCase()})!`;
+                if (isSigma) {
+                    message += "\n\nSIGMA MUTATION! This brainrot generates 4x income!";
+                }
+                alert(message);
+            }
+        }
+
+        // Calculate exact spawn chance
+        function calculateExactChance(brainrot) {
+            const baseChance = rarityChances[brainrot.rarity];
+            const brainrotsInTier = brainrotData.filter(b => b.rarity === brainrot.rarity).length;
+            const individualChance = baseChance / brainrotsInTier;
+            
+            if (gameState.luckBoostActive) {
+                return individualChance * gameState.luckBoostMultiplier;
+            }
+            
+            return individualChance;
+        }
+
+        // Show chance display
+        function showChanceDisplay(brainrot, exactChance, isSigma) {
+            const chancePerSpawn = exactChance;
+            const oneInChance = Math.round(1 / chancePerSpawn);
+            
+            let message = `✨ ${brainrot.name} ✨\n`;
+            message += `Rarity: ${brainrot.rarity.toUpperCase()}\n`;
+            message += `Chance: 1 in ${formatNumber(oneInChance)}`;
+            
+            if (isSigma) {
+                message += `\n\n🎉 SIGMA MUTATION! 🎉\n4x Income Boost!`;
+            }
+            
+            chanceText.textContent = message;
+            chanceDisplay.style.display = 'block';
+        }
+
+        // Auto sell brainrot
+        function autoSellBrainrot(slotIndex) {
+            const brainrot = gameState.ownedBrainrots[slotIndex];
+            if (!brainrot) return;
+            
+            collectIncome(slotIndex);
+            
+            gameState.credits += Math.floor(brainrot.price / 2);
+            gameState.ownedBrainrots[slotIndex] = null;
+            
+            updateCreditsDisplay();
+            saveGame();
+            
+            const slot = brainrotBase.children[slotIndex];
+            slot.className = 'base-slot';
+            slot.innerHTML = `Slot ${slotIndex + 1}`;
+        }
+
+        // Find low rarity slot for auto selling
+        function findLowRaritySlot() {
+            const rarityOrder = ['common', 'rare', 'epic', 'mythic', 'brainrot-god', 'secret', 'ultra', 'super-ultra', 'og'];
+            const targetRarityIndex = rarityOrder.indexOf(gameState.autoSellBelow);
+            
+            let lowestRarityIndex = 10;
+            let slotToSell = -1;
+            
+            for (let i = 0; i < gameState.totalSlots; i++) {
+                const brainrot = gameState.ownedBrainrots[i];
+                if (brainrot) {
+                    const brainrotRarityIndex = rarityOrder.indexOf(brainrot.rarity);
+                    if (brainrotRarityIndex <= targetRarityIndex && brainrotRarityIndex < lowestRarityIndex) {
+                        lowestRarityIndex = brainrotRarityIndex;
+                        slotToSell = i;
+                    }
+                }
+            }
+            
+            return slotToSell;
+        }
+
+        // Find empty slot
+        function findEmptySlot() {
+            for (let i = 0; i < gameState.totalSlots; i++) {
+                if (!gameState.ownedBrainrots[i]) {
+                    return i;
+                }
+            }
+            return -1;
+        }
+
+        // Calculate offline earnings
+        function calculateOfflineEarnings() {
+            const now = Date.now();
+            const timePassed = (now - gameState.lastUpdate) / 1000;
+            
+            if (timePassed > 60) {
+                let totalOfflineIncome = 0;
+                
+                gameState.ownedBrainrots.forEach(brainrot => {
+                    if (brainrot) {
+                        const brainrotTimePassed = (now - brainrot.lastCollectTime) / 1000;
+                        const effectiveIncome = brainrot.sigma ? brainrot.income * 4 : brainrot.income;
+                        const income = Math.floor(brainrotTimePassed * effectiveIncome);
+                        totalOfflineIncome += income;
+                        brainrot.lastCollectTime = now;
+                    }
+                });
+                
+                if (totalOfflineIncome > 0) {
+                    gameState.credits += totalOfflineIncome;
+                    gameState.lastUpdate = now;
+                    saveGame();
+                    updateCreditsDisplay();
+                    
+                    alert(`You earned ${formatNumber(totalOfflineIncome)} credits while offline!`);
+                }
+            }
+        }
+
+        // Update credits display
+        function updateCreditsDisplay() {
+            creditsDisplay.textContent = `Credits: ${formatNumber(gameState.credits)}`;
+            totalCreditsDisplay.textContent = `Total Credits: ${formatNumber(gameState.credits)}`;
+        }
+
+        // Format large numbers
+        function formatNumber(num) {
+            if (num >= 1000000000000) {
+                return (num / 1000000000000).toFixed(2) + 'T';
+            }
+            if (num >= 1000000000) {
+                return (num / 1000000000).toFixed(2) + 'B';
+            }
+            if (num >= 1000000) {
+                return (num / 1000000).toFixed(2) + 'M';
+            }
+            if (num >= 1000) {
+                return (num / 1000).toFixed(2) + 'K';
+            }
+            return num.toString();
+        }
+
+        // Save game state
+        function saveGame() {
+            localStorage.setItem('brainrotCredits', gameState.credits);
+            localStorage.setItem('ownedBrainrots', JSON.stringify(gameState.ownedBrainrots));
+            localStorage.setItem('totalSlots', gameState.totalSlots);
+            localStorage.setItem('lastBrainrotUpdate', Date.now());
+        }
+
+        // Navigation functions
+        function playBackrooms() {
+            mainMenu.style.display = 'none';
+            gameContainer.style.display = 'block';
+        }
+
+        function enterBrainrotRoom() {
+            mainMenu.style.display = 'none';
+            brainrotRoom.style.display = 'flex';
+        }
+
+        function backToMainMenu() {
+            gameContainer.style.display = 'none';
+            brainrotRoom.style.display = 'none';
+            mainMenu.style.display = 'flex';
+        }
+
+        function goToBrainrotRoom() {
+            gameContainer.style.display = 'none';
+            brainrotRoom.style.display = 'flex';
+        }
+
+        // Auto-collect income every second
+        setInterval(() => {
+            if (brainrotRoom.style.display === 'flex') {
+                gameState.ownedBrainrots.forEach((brainrot, index) => {
+                    if (brainrot) {
+                        const now = Date.now();
+                        const timePassed = (now - brainrot.lastCollectTime) / 1000;
+                        if (timePassed >= 1) {
+                            brainrot.lastCollectTime = now;
+                        }
+                    }
+                });
+            }
+        }, 1000);
+
+        // Auto-save every 30 seconds
+        setInterval(() => {
+            saveGame();
+        }, 30000);
+
+        // Make functions global for HTML onclick
+        window.collectIncome = collectIncome;
+
+        // Initialize the game when page loads
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
